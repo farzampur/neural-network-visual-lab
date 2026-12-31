@@ -1,21 +1,44 @@
 # Neural Network Visual Lab
 
-یک آزمایشگاه آموزشی و تعاملی برای مشاهدهٔ یادگیری شبکهٔ عصبی در مسئلهٔ تشخیص **مربع و دایره**؛ شامل نمایش گراف شبکه، تغییر وزن‌ها، نمودارهای Loss و Accuracy، آزمون نمونه‌های جدید و تولید ویدئوی MP4 از آموزش و آزمون.
+آزمایشگاه آموزشی و تعاملی برای مشاهدهٔ یادگیری یک شبکهٔ عصبی در مسئلهٔ تشخیص **مربع و دایره**. این مخزن کد، مستند معماری، نمودارهای قابل بازتولید، ویدئوهای آموزش و آزمون و داشبورد تعاملی را به‌صورت عمومی منتشر می‌کند.
+
+## مشاهدهٔ سریع خروجی‌ها
+
+### نمودارهای آموزش و ارزیابی
+
+| خروجی | تصویر |
+|---|---|
+| روند کاهش خطا (Loss) | [PNG](outputs/figures/training-loss.png) · [SVG](outputs/figures/training-loss.svg) |
+| روند دقت آموزش (Accuracy) | [PNG](outputs/figures/training-accuracy.png) · [SVG](outputs/figures/training-accuracy.svg) |
+| ماتریس درهم‌ریختگی دادهٔ آزمون | [PNG](outputs/figures/test-confusion-matrix.png) · [SVG](outputs/figures/test-confusion-matrix.svg) |
+| توزیع وزن‌های یادگرفته‌شده | [PNG](outputs/figures/weight-distribution.png) · [SVG](outputs/figures/weight-distribution.svg) |
+| نمونه‌هایی از داده‌های ورودی | [PNG](outputs/figures/sample-dataset.png) · [SVG](outputs/figures/sample-dataset.svg) |
+
+### ویدئوهای نمایشی
+
+- [مشاهدهٔ ویدئوی روند آموزش شبکه (MP4)](outputs/videos/training.mp4)
+- [مشاهدهٔ ویدئوی آزمون نمونه‌ها (MP4)](outputs/videos/testing.mp4)
+
+### معماری و جریان اتصالات
+
+- [نمودار جریان کلی سامانه، لایه‌ها و اتصالات Fully Connected، و چرخهٔ Forward/Backpropagation](docs/network-architecture.md)
+- [کد داشبورد تعاملی](app/dashboard.py)
 
 ## قابلیت‌ها
-- رابط وب با Streamlit و رسم شبکه با وزن‌های مثبت/منفی و اندازهٔ متناسب با قدرمطلق وزن.
-- شبکهٔ عصبی تمام‌متصل پیاده‌سازی‌شده با NumPy (بدون وابستگی به TensorFlow برای اجرای سبک و قابل‌تکرار).
-- داده‌های تصویری مصنوعی مربع/دایره با نویز و جابه‌جایی تصادفی.
-- نمایش مراحل Forward و Backpropagation، وزن‌ها، Loss و Accuracy.
-- ارزیابی روی دادهٔ آزمون و پیش‌بینی تصویر آپلودشده یا تصویر ترسیمی.
-- تولید دو ویدئوی MP4: روند آموزش و روند آزمون.
-- آزمون‌های خودکار و GitHub Actions برای تست و ساخت ویدئوها.
 
-## معماری شبکه و جریان اتصالات
+- شبکهٔ عصبی تمام‌متصل یک‌لایهٔ پنهان با NumPy.
+- ورودی تصویر 16×16 (۲۵۶ ویژگی)، ۲۴ نورون پنهان با ReLU و یک نورون خروجی با Sigmoid.
+- نمایش روند Loss و Accuracy، وزن‌ها و ساختار شبکه.
+- آزمون تصویر بارگذاری‌شده یا نمونهٔ ترسیمی.
+- تولید نمودارهای PNG و SVG و ویدئوهای MP4 از اجرای قطعی و قابل تکرار.
+- تست خودکار و تولید خروجی‌ها با GitHub Actions.
 
-نمودار جریان داده، معماری لایه‌ها، اتصالات Fully Connected و چرخهٔ Forward/Backpropagation در [مستند معماری شبکه](docs/network-architecture.md) قرار دارد.
+## معماری شبکه
+
+در پیکربندی پیش‌فرض، لایهٔ ورودی ۲۵۶ ویژگی دارد و به ۲۴ نورون پنهان متصل است؛ این لایه نیز به یک نورون خروجی متصل می‌شود. بنابراین شبکه دارای ۶٬۱۶۸ وزن و ۲۵ بایاس است. نمودار کامل در [مستند معماری](docs/network-architecture.md) آمده است.
 
 ## اجرای محلی
+
 Python 3.10 یا 3.11 پیشنهاد می‌شود.
 
 ```bash
@@ -23,26 +46,34 @@ python -m venv .venv
 # Windows: .venv\\Scripts\\activate
 # Linux/macOS: source .venv/bin/activate
 pip install -r requirements.txt
+python -m src.generate_figures
 python -m src.generate_videos --output-dir outputs/videos
 streamlit run app/dashboard.py
 ```
 
-## ساختار
+## ساختار مخزن
+
 ```text
-app/                 رابط تعاملی Streamlit
-src/                 تولید داده، شبکه، ارزیابی و ویدئو
-tests/               آزمون‌های خودکار
-outputs/videos/      ویدئوهای MP4 ساخته‌شده
-.github/workflows/   آزمون و تولید ویدئو در GitHub Actions
+app/                    داشبورد تعاملی Streamlit
+src/                    تولید داده، مدل و سازندهٔ نمودار/ویدئو
+tests/                  آزمون‌های خودکار
+docs/                   مستند معماری و نمودار جریان اتصالات
+outputs/figures/        نمودارهای PNG و SVG
+outputs/videos/         ویدئوهای MP4
+.github/workflows/      تست و انتشار خودکار خروجی‌ها
 ```
 
-## ویدئوهای عمومی
-ویدئوهای آموزش و آزمون پس از اجرای موفق GitHub Actions در مسیر `outputs/videos/` به شاخهٔ اصلی commit می‌شوند و بدون نیاز به ورود به حساب GitHub قابل مشاهده‌اند:
+## تولید و انتشار خودکار
 
-- [پخش/مشاهده ویدئوی آموزش شبکه عصبی](https://raw.githubusercontent.com/farzampur/neural-network-visual-lab/main/outputs/videos/training.mp4)
-- [پخش/مشاهده ویدئوی آزمون شبکه عصبی](https://raw.githubusercontent.com/farzampur/neural-network-visual-lab/main/outputs/videos/testing.mp4)
+با هر Push (به‌جز تغییرات صرفاً در خروجی ویدئوها) یا اجرای دستی workflow:
+1. تست‌های خودکار اجرا می‌شوند.
+2. نمودارهای آموزش، ارزیابی، توزیع وزن و نمونه‌داده تولید می‌شوند.
+3. ویدئوهای آموزش و آزمون ساخته می‌شوند.
+4. فایل‌های خروجی در مسیرهای `outputs/figures/` و `outputs/videos/` به شاخهٔ اصلی commit می‌شوند.
+5. نسخهٔ خروجی‌ها به‌عنوان Artifact اجرای Actions نیز نگهداری می‌شود.
 
-همچنین نسخهٔ فشردهٔ هر اجرای workflow به‌عنوان Artifact برای دریافت نگهداری می‌شود.
+[مشاهدهٔ اجرای GitHub Actions](../../actions/workflows/ci-videos.yml)
 
 ## نکتهٔ علمی
-این پروژه یک محیط آموزشی و نمایشی است؛ نتایج روی داده‌های مصنوعی مربع/دایره، معیار عملکرد یک سامانهٔ واقعی بینایی ماشین محسوب نمی‌شوند. تقسیم آموزش/آزمون جداگانه است و seed ثابت برای بازتولید نتایج استفاده می‌شود.
+
+داده‌های این پروژه به‌صورت برنامه‌ای و مصنوعی برای آموزش و نمایش رفتار شبکه در تشخیص مربع/دایره ساخته می‌شوند. بنابراین نمودارها و معیارها برای بررسی روند الگوریتم در محیط آموزشی مناسب‌اند و نباید به‌عنوان معیار عملکرد یک سامانهٔ واقعی بینایی ماشین یا دادهٔ دنیای واقعی تفسیر شوند. خروجی‌ها با seed ثابت بازتولیدپذیرند.

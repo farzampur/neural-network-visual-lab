@@ -2,9 +2,11 @@ name: Test and generate visual videos
 on:
   push:
     branches: ["**"]
+    paths-ignore:
+      - "outputs/videos/**"
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   test-and-render:
     runs-on: ubuntu-latest
@@ -12,6 +14,8 @@ jobs:
       PYTHONPATH: .
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
@@ -24,7 +28,18 @@ jobs:
         run: pytest -q
       - name: Generate training and testing videos
         run: python -m src.generate_videos --output-dir outputs/videos
-      - name: Upload videos and run metadata
+      - name: Publish videos to the public repository
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f outputs/videos/*.mp4
+          if ! git diff --cached --quiet; then
+            git commit -m "Publish public neural network demo videos [skip ci]"
+            git push
+          else
+            echo "Videos are already up to date."
+          fi
+      - name: Upload videos as workflow artifact
         uses: actions/upload-artifact@v4
         with:
           name: neural-network-visual-videos

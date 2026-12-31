@@ -36,8 +36,13 @@ outputs/videos/      ویدئوهای MP4 ساخته‌شده
 .github/workflows/   آزمون و تولید ویدئو در GitHub Actions
 ```
 
-## خروجی‌های ویدئویی
-GitHub Actions با هر Push آزمون‌ها را اجرا و دو ویدئو را در Artifact با نام `neural-network-visual-videos` ذخیره می‌کند. از بخش Actions، اجرای workflow را باز کنید و Artifact را دانلود کنید. ویدئوها پس از اجرای workflow در خروجی‌های همان اجرا قرار می‌گیرند.
+## ویدئوهای عمومی
+ویدئوهای آموزش و آزمون پس از اجرای موفق GitHub Actions در مسیر `outputs/videos/` به شاخهٔ اصلی commit می‌شوند و بدون نیاز به ورود به حساب GitHub قابل مشاهده‌اند:
+
+- [پخش/مشاهده ویدئوی آموزش شبکه عصبی](https://raw.githubusercontent.com/farzampur/neural-network-visual-lab/main/outputs/videos/training.mp4)
+- [پخش/مشاهده ویدئوی آزمون شبکه عصبی](https://raw.githubusercontent.com/farzampur/neural-network-visual-lab/main/outputs/videos/testing.mp4)
+
+همچنین نسخهٔ فشردهٔ هر اجرای workflow به‌عنوان Artifact برای دریافت نگهداری می‌شود.
 
 ## نکتهٔ علمی
 این پروژه یک محیط آموزشی و نمایشی است؛ نتایج روی داده‌های مصنوعی مربع/دایره، معیار عملکرد یک سامانهٔ واقعی بینایی ماشین محسوب نمی‌شوند. تقسیم آموزش/آزمون جداگانه است و seed ثابت برای بازتولید نتایج استفاده می‌شود.

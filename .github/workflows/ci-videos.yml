@@ -85,7 +85,8 @@ jobs:
             "آموزش اول/outputs/models" \
             "آموزش دوم/outputs/figures" \
             "آموزش دوم/outputs/models" \
-            "فصل سوم - یادگیری عمیق/outputs/figures"; do
+            "فصل سوم - یادگیری عمیق/outputs/figures" \
+            "فصل سوم - یادگیری عمیق/outputs/models"; do
             if [ -d "$output_dir" ]; then
               git add -f -- "$output_dir"
             else
@@ -105,5 +106,6 @@ jobs:
             آموزش اول/outputs/figures/
             آموزش دوم/outputs/figures/
             فصل سوم - یادگیری عمیق/outputs/figures/
+            فصل سوم - یادگیری عمیق/outputs/models/
           if-no-files-found: error
           retention-days: 30

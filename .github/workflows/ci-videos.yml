@@ -1,4 +1,9 @@
 name: Test and publish both learning labs
+
+# Keep only the newest pending validation run for each branch.
+concurrency:
+  group: learning-labs-${{ github.ref }}
+  cancel-in-progress: true
 on:
   push:
     branches: ["**"]

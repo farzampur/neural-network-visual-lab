@@ -28,12 +28,26 @@ jobs:
           PYTHONPATH=. pytest -q
           PYTHONPATH=. python -m src.generate_figures
           PYTHONPATH=. python -m src.generate_videos --output-dir outputs/videos
+      - name: Run all Training 1 lesson exercises
+        run: |
+          cd "آموزش اول"
+          for script in "درس "*/exercise.py; do
+            echo "Running $script"
+            PYTHONPATH=. python "$script"
+          done
       - name: Install and test Training 2
         run: |
           python -m pip install -r "آموزش دوم/requirements.txt"
           cd "آموزش دوم"
           PYTHONPATH=. pytest -q
           PYTHONPATH=. python -m src.generate_artifacts
+      - name: Run all Training 2 lesson exercises
+        run: |
+          cd "آموزش دوم"
+          for script in "درس "*/exercise.py; do
+            echo "Running $script"
+            PYTHONPATH=. python "$script"
+          done
       - name: Publish generated outputs
         run: |
           git config user.name "github-actions[bot]"

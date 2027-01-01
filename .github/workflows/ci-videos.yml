@@ -1,17 +1,16 @@
-name: Test and generate visual videos
+name: Test and publish both learning labs
 on:
   push:
     branches: ["**"]
     paths-ignore:
-      - "outputs/videos/**"
+      - "آموزش اول/outputs/**"
+      - "آموزش دوم/outputs/**"
   workflow_dispatch:
 permissions:
   contents: write
 jobs:
-  test-and-render:
+  build:
     runs-on: ubuntu-latest
-    env:
-      PYTHONPATH: .
     steps:
       - uses: actions/checkout@v4
         with:
@@ -20,32 +19,36 @@ jobs:
         with:
           python-version: "3.11"
           cache: pip
-      - name: Install system video encoder
+      - name: Install FFmpeg
         run: sudo apt-get update && sudo apt-get install -y ffmpeg
-      - name: Install Python dependencies
-        run: python -m pip install -r requirements.txt
-      - name: Run tests
-        run: pytest -q
-      - name: Generate reproducible charts and dataset preview
-        run: python -m src.generate_figures
-      - name: Generate training and testing videos
-        run: python -m src.generate_videos --output-dir outputs/videos
-      - name: Publish videos to the public repository
+      - name: Install and test Training 1
+        run: |
+          python -m pip install -r "آموزش اول/requirements.txt"
+          cd "آموزش اول"
+          PYTHONPATH=. pytest -q
+          PYTHONPATH=. python -m src.generate_figures
+          PYTHONPATH=. python -m src.generate_videos --output-dir outputs/videos
+      - name: Install and test Training 2
+        run: |
+          python -m pip install -r "آموزش دوم/requirements.txt"
+          cd "آموزش دوم"
+          PYTHONPATH=. pytest -q
+          PYTHONPATH=. python -m src.generate_artifacts
+      - name: Publish generated outputs
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f outputs/videos/*.mp4 outputs/figures/*.png outputs/figures/*.svg
+          git add -f "آموزش اول/outputs/" "آموزش دوم/outputs/"
           if ! git diff --cached --quiet; then
-            git commit -m "Publish public neural network demo videos [skip ci]"
+            git commit -m "Generate and publish learning lab outputs [skip ci]"
             git push
-          else
-            echo "Videos are already up to date."
           fi
-      - name: Upload videos as workflow artifact
+      - name: Upload outputs as Actions artifact
         uses: actions/upload-artifact@v4
         with:
-          name: neural-network-visual-videos
+          name: both-learning-labs-output
           path: |
-            outputs/videos/*.mp4
+            آموزش اول/outputs/
+            آموزش دوم/outputs/
           if-no-files-found: error
           retention-days: 30

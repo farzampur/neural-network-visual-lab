@@ -91,7 +91,7 @@ class NumpyMLP:
     def predict(self, x):
         return np.argmax(self.predict_proba(x), axis=1)
 
-    def train(self, x, y, epochs=90, batch_size=64, learning_rate=0.012, seed=SEED):
+    def train(self, x, y, epochs=90, batch_size=64, learning_rate=0.012, seed=SEED, validation_data=None):
         rng = np.random.default_rng(seed)
         y_oh = one_hot(y)
         params = [self.w1, self.b1, self.w2, self.b2]
@@ -121,6 +121,11 @@ class NumpyMLP:
             p = self.predict_proba(x)
             history["loss"].append(float(-np.mean(np.sum(y_oh * np.log(p + 1e-9), axis=1))))
             history["accuracy"].append(float(np.mean(np.argmax(p, axis=1) == y)))
+            if validation_data is not None:
+                x_val, y_val = validation_data
+                pv = self.predict_proba(x_val)
+                history["val_loss"].append(float(-np.mean(np.log(pv[np.arange(len(y_val)), y_val] + 1e-9))))
+                history["val_accuracy"].append(float(np.mean(np.argmax(pv, axis=1) == y_val)))
         return history
 
     def save(self, path):
@@ -292,15 +297,11 @@ def _lesson_07():
     x, y = x[:70], y[:70]
     xv, yv = xv[:150], yv[:150]
     model = NumpyMLP(hidden_size=128, seed=SEED+7)
-    hist = model.train(x, y, epochs=180, batch_size=35, learning_rate=.018, seed=SEED+7)
-    # Evaluate validation loss after each checkpoint from the current model is not
-    # available in the compact trainer; plot train history and final held-out loss.
-    pv = model.predict_proba(xv)
-    val_loss = -float(np.mean(np.log(pv[np.arange(len(yv)),yv]+1e-9)))
+    hist = model.train(x, y, epochs=180, batch_size=35, learning_rate=.018, seed=SEED+7, validation_data=(xv, yv))
     fig, ax = plt.subplots(figsize=(7,4))
     ax.plot(hist["loss"],label="training loss")
-    ax.axhline(val_loss,ls="--",label=f"final validation loss={val_loss:.3f}")
-    ax.set_xlabel("Epoch"); ax.set_ylabel("Cross-entropy"); ax.set_title("Small-data fit: training curve vs held-out loss")
+    ax.plot(hist["val_loss"],label="validation loss")
+    ax.set_xlabel("Epoch"); ax.set_ylabel("Cross-entropy"); ax.set_title("Small-data fit: training vs validation curves")
     ax.legend(); ax.grid(alpha=.2)
     return fig
 

@@ -80,7 +80,18 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f "آموزش اول/outputs/figures/" "آموزش اول/outputs/models/" "آموزش دوم/outputs/figures/" "آموزش دوم/outputs/models/" "فصل سوم - یادگیری عمیق/outputs/figures/"
+          for output_dir in \
+            "آموزش اول/outputs/figures" \
+            "آموزش اول/outputs/models" \
+            "آموزش دوم/outputs/figures" \
+            "آموزش دوم/outputs/models" \
+            "فصل سوم - یادگیری عمیق/outputs/figures"; do
+            if [ -d "$output_dir" ]; then
+              git add -f -- "$output_dir"
+            else
+              echo "Skipping missing optional output directory: $output_dir"
+            fi
+          done
           if ! git diff --cached --quiet; then
             git commit -m "Publish learning lab figures and models [skip ci]"
             git push
@@ -92,9 +103,7 @@ jobs:
           name: learning-labs-figures-and-models
           path: |
             آموزش اول/outputs/figures/
-            آموزش اول/outputs/models/
             آموزش دوم/outputs/figures/
-            آموزش دوم/outputs/models/
             فصل سوم - یادگیری عمیق/outputs/figures/
           if-no-files-found: error
           retention-days: 30

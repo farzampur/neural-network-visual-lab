@@ -1,18 +1,21 @@
-name: Test and publish both learning labs
+name: Validate and publish learning labs (video generation paused)
 
-# Keep only the newest pending validation run for each branch.
 concurrency:
   group: learning-labs-${{ github.ref }}
   cancel-in-progress: true
+
 on:
   push:
     branches: ["**"]
     paths-ignore:
       - "آموزش اول/outputs/**"
       - "آموزش دوم/outputs/**"
+      - "فصل سوم - یادگیری عمیق/outputs/**"
   workflow_dispatch:
+
 permissions:
   contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -27,15 +30,15 @@ jobs:
           cache-dependency-path: |
             آموزش اول/requirements.txt
             آموزش دوم/requirements.txt
-      - name: Install FFmpeg
-        run: sudo apt-get update && sudo apt-get install -y ffmpeg
-      - name: Install and test Training 1
+            فصل سوم - یادگیری عمیق/requirements.txt
+
+      - name: Install and test Training 1 (figures only)
         run: |
           python -m pip install -r "آموزش اول/requirements.txt"
           cd "آموزش اول"
           PYTHONPATH=. pytest -q
           PYTHONPATH=. python -m src.generate_figures
-          PYTHONPATH=. python -m src.generate_videos --output-dir outputs/videos
+
       - name: Run all Training 1 lesson exercises
         run: |
           cd "آموزش اول"
@@ -46,13 +49,14 @@ jobs:
             count=$((count + 1))
           done
           test "$count" -eq 10
-          echo "Successfully ran $count Training 1 exercises."
-      - name: Install and test Training 2
+
+      - name: Install and test Training 2 (no video rendering)
         run: |
           python -m pip install -r "آموزش دوم/requirements.txt"
           cd "آموزش دوم"
           PYTHONPATH=. pytest -q
           PYTHONPATH=. python -m src.generate_artifacts
+
       - name: Run all Training 2 lesson exercises
         run: |
           cd "آموزش دوم"
@@ -63,22 +67,34 @@ jobs:
             count=$((count + 1))
           done
           test "$count" -eq 12
-          echo "Successfully ran $count Training 2 exercises."
-      - name: Publish generated outputs
+
+      - name: Install and test Training 3
+        run: |
+          python -m pip install -r "فصل سوم - یادگیری عمیق/requirements.txt"
+          python -m pip install pytest
+          cd "فصل سوم - یادگیری عمیق"
+          python -m pytest -q
+          python run_all.py
+
+      - name: Publish figures and model outputs only
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f "آموزش اول/outputs/" "آموزش دوم/outputs/"
+          git add -f "آموزش اول/outputs/figures/" "آموزش اول/outputs/models/" "آموزش دوم/outputs/figures/" "آموزش دوم/outputs/models/" "فصل سوم - یادگیری عمیق/outputs/figures/"
           if ! git diff --cached --quiet; then
-            git commit -m "Generate and publish learning lab outputs [skip ci]"
+            git commit -m "Publish learning lab figures and models [skip ci]"
             git push
           fi
-      - name: Upload outputs as Actions artifact
+
+      - name: Upload figures and models as Actions artifact
         uses: actions/upload-artifact@v7
         with:
-          name: both-learning-labs-output
+          name: learning-labs-figures-and-models
           path: |
-            آموزش اول/outputs/
-            آموزش دوم/outputs/
+            آموزش اول/outputs/figures/
+            آموزش اول/outputs/models/
+            آموزش دوم/outputs/figures/
+            آموزش دوم/outputs/models/
+            فصل سوم - یادگیری عمیق/outputs/figures/
           if-no-files-found: error
           retention-days: 30

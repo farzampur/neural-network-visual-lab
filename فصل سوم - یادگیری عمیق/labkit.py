@@ -345,7 +345,7 @@ def _lesson_10():
     y,pred=exp["y_test"],np.argmax(exp["p_test"],axis=1)
     metrics=classification_metrics(y,pred,10); cm=np.asarray(metrics["confusion_matrix"])
     fig,axes=plt.subplots(1,2,figsize=(10,4))
-    im=axes[0].imshow(cm,cmap="Blues"); fig.colorbar(im,ax=axes[0)
+    im=axes[0].imshow(cm,cmap="Blues"); fig.colorbar(im,ax=axes[0])
     axes[0].set_title("Test confusion matrix"); axes[0].set_xlabel("Predicted"); axes[0].set_ylabel("True")
     axes[1].bar(["Accuracy","Precision","Recall","F1"],[metrics["accuracy"],metrics["precision_macro"],metrics["recall_macro"],metrics["f1_macro"]])
     axes[1].set_ylim(0,1); axes[1].set_title("Metrics computed from test predictions")
